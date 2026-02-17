@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Audiovisuel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Syne:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0e0e0e;
+      color: #e8e2d9;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    :root {
+      --cream: #e8e2d9;
+      --gold: #c9a84c;
+      --dim: #666;
+      --border: rgba(232,226,217,0.1);
+      --card-bg: rgba(255,255,255,0.025);
+    }
+
+    .grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat; background-size: 128px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 32px 48px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+
+    .site-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; font-weight: 300;
+      letter-spacing: 0.05em; line-height: 1.1;
+    }
+    .site-name span { color: var(--gold); font-style: italic; }
+    .site-sub {
+      font-size: 11px; color: var(--dim);
+      letter-spacing: 0.15em; text-transform: uppercase; margin-top: 4px;
+    }
+
+    .admin-btn {
+      background: none; border: 1px solid var(--border);
+      color: var(--dim); padding: 8px 16px;
+      font-family: 'Syne', sans-serif; font-size: 11px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .admin-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .admin-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.06); }
+
+    main { padding: 48px; max-width: 1200px; margin: 0 auto; }
+
+    .filter-bar {
+      display: flex; gap: 24px; margin-bottom: 48px;
+      border-bottom: 1px solid var(--border); padding-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: none; border: none; color: var(--dim);
+      font-family: 'Syne', sans-serif; font-size: 12px;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      cursor: pointer; padding: 4px 0; position: relative; transition: color 0.2s;
+    }
+    .filter-btn::after {
+      content: ''; position: absolute; bottom: -21px; left: 0; right: 0;
+      height: 1px; background: var(--gold);
+      transform: scaleX(0); transition: transform 0.2s;
+    }
+    .filter-btn:hover { color: var(--cream); }
+    .filter-btn.active { color: var(--cream); }
+    .filter-btn.active::after { transform: scaleX(1); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1px; background: var(--border); border: 1px solid var(--border);
+    }
+
+    .card {
+      background: #0e0e0e; padding: 32px;
+      transition: background 0.2s; position: relative;
+    }
+    .card:hover { background: var(--card-bg); }
+
+    .card-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    .card-category { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+    .card-year { font-size: 11px; color: var(--dim); }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem; font-weight: 400; line-height: 1.25;
+      margin-bottom: 12px; color: var(--cream);
+    }
+    .card-desc { font-size: 13px; color: #aaa; line-height: 1.65; margin-bottom: 16px; }
+
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--dim); border: 1px solid var(--border); padding: 3px 8px;
+    }
+
+    .card-link {
+      display: inline-block; margin-top: 12px;
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gold); text-decoration: none; transition: opacity 0.2s;
+    }
+    .card-link:hover { opacity: 0.7; }
+
+    .card-actions {
+      position: absolute; top: 12px; right: 12px;
+      display: flex; gap: 6px;
+    }
+    .icon-btn {
+      background: rgba(14,14,14,0.95); border: 1px solid var(--border);
+      color: var(--dim); width: 28px; height: 28px;
+      cursor: pointer; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; font-family: sans-serif;
+    }
+    .icon-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .icon-btn.del:hover { border-color: #c0392b; color: #c0392b; }
+
+    .empty-state {
+      grid-column: 1/-1; padding: 80px 32px; text-align: center;
+      color: var(--dim); font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem; font-style: italic;
+    }
+
+    /* modals */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      z-index: 1000; display: flex; align-items: center; justify-content: center;
+      padding: 24px; animation: fadeIn 0.15s;
+    }
+    @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+
+    .modal {
+      background: #111; border: 1px solid var(--border);
+      width: 100%; max-width: 520px; padding: 40px;
+      animation: slideUp 0.2s; max-height: 90vh; overflow-y: auto;
+    }
+    @keyframes slideUp { from { transform: translateY(12px); opacity: 0 } to { transform: none; opacity: 1 } }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem; font-weight: 300;
+      margin-bottom: 28px; color: var(--cream);
+    }
+
+    .form-group { margin-bottom: 20px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    label {
+      display: block; font-size: 10px; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--dim); margin-bottom: 8px;
+    }
+
+    input, textarea, select {
+      width: 100%; background: #0e0e0e; border: 1px solid var(--border);
+      color: var(--cream); padding: 10px 14px;
+      font-family: 'Syne', sans-serif; font-size: 13px;
+      outline: none; transition: border-color 0.2s; -webkit-appearance: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: rgba(201,168,76,0.5); }
+    textarea { resize: vertical; min-height: 90px; }
+    select { cursor: pointer; }
+    select option { background: #111; }
+
+    .btn-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 28px; }
+
+    .btn {
+      padding: 10px 24px; font-family: 'Syne', sans-serif;
+      font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+      cursor: pointer; border: 1px solid; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--gold); border-color: var(--gold); color: #0e0e0e; font-weight: 600; }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-secondary { background: none; border-color: var(--border); color: var(--dim); }
+    .btn-secondary:hover { border-color: var(--cream); color: var(--cream); }
+
+    .error-msg { color: #c0392b; font-size: 12px; margin-top: 8px; }
+
+    .fab {
+      position: fixed; bottom: 40px; right: 48px;
+      background: var(--gold); border: none; color: #0e0e0e;
+      width: 52px; height: 52px; font-size: 26px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 24px rgba(201,168,76,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+      z-index: 100; line-height: 1;
+    }
+    .fab:hover { transform: scale(1.08); box-shadow: 0 6px 32px rgba(201,168,76,0.5); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 48px; margin-top: 80px;
+      color: var(--dim); font-size: 11px; letter-spacing: 0.1em; text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 24px; flex-direction: column; align-items: flex-start; gap: 16px; }
+      main { padding: 24px; }
+      .fab { bottom: 24px; right: 24px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script>
+  (() => {
+    const { useState, useEffect } = React;
+    const e = React.createElement;
+
+    /* ── password (SHA-256 of "admin2025") ──────────────────────────── */
+    const ADMIN_HASH = "5c2f5038c37e0a8f6614b26cde4fff0fc41f4a9ca7e9c7b0d5571f17a2cd49a8";
+
+    async function sha256(msg) {
+      const buf = new TextEncoder().encode(msg);
+      const hash = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    /* ── localStorage helpers ───────────────────────────────────────── */
+    const STORAGE_KEY = "portfolio_projects_v1";
+
+    function loadProjects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function saveProjects(projects) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projects)); } catch {}
+    }
+
+    /* ── sample data ────────────────────────────────────────────────── */
+    const SAMPLE_PROJECTS = [
+      { id: "1", title: "Court-métrage documentaire", category: "Réalisation", year: "2024",
+        description: "Portrait intimiste d'artisans de la région. Tournage en 16:9, montage narratif, mixage son.", tags: ["documentaire", "réalisation", "montage"], link: "" },
+      { id: "2", title: "Identité sonore — Projet radio", category: "Son", year: "2024",
+        description: "Création d'une identité sonore complète pour une station universitaire fictive. Design sonore, jingles, habillage.", tags: ["son", "design sonore", "radio"], link: "" },
+      { id: "3", title: "Éclairage scénique", category: "Technique", year: "2023",
+        description: "Conception lumière pour un spectacle de fin d'année. Travail sur la dramaturgie de la lumière.", tags: ["lumière", "scène", "technique"], link: "" },
+    ];
+
+    const CATEGORIES = ["Tous", "Réalisation", "Son", "Montage", "Photographie", "Technique", "Écriture", "Autre"];
+
+    /* ── LoginModal ─────────────────────────────────────────────────── */
+    function LoginModal({ onClose, onLogin }) {
+      const [pwd, setPwd] = useState("");
+      const [err, setErr] = useState("");
+      const [loading, setLoading] = useState(false);
+
+      async function submit() {
+        setLoading(true);
+        const h = await sha256(pwd);
+        if (h === ADMIN_HASH) { onLogin(); onClose(); }
+        else { setErr("Mot de passe incorrect."); setLoading(false); }
+      }
+
+      return e("div", { className: "overlay", onClick: ev => ev.target === ev.currentTarget && onClose() },
+        e("div", { className: "modal" },
+          e("div", { className: "modal-title" }, "Accès administrateur"),
+          e("div", { className: "form-group" },
+            e("label", null, "Mot de passe"),
+            e("input", {
+              type: "password", value: pwd, autoFocus: true,
+              onChange: ev => { setPwd(ev.target.value); setErr(""); },
+              onKeyDown: ev => ev.key === "Enter" && submit(),
+              placeholder: "••••••••"
+            }),
+            err && e("div", { className: "error-msg" }, err)
+          ),
+          e("div", { className: "btn-row" },
+            e("button", { className: "btn btn-secondary", onClick: onClose }, "Annuler"),
+            e("button", { className: "btn btn-primary", onClick: submit, disabled: loading },
+              loading ? "…" : "Entrer")
+          )
+        )
+      );
+    }
+
+    /* ── ProjectModal ───────────────────────────────────────────────── */
+    const EMPTY = { title: "", category: "Réalisation", year: String(new Date().getFullYear()), description: "", tags: "", link: "" };
+
+    function ProjectModal({ project, onClose, onSave }) {
+      const [form, setForm] = useState(project ? { ...project, tags: (project.tags || []).join(", ") } : { ...EMPTY });
+      const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+      function save() {
+        if (!form.title.trim()) return;
+        onSave({ ...form, id: project?.id || String(Date.now()), tags: form.tags.split(",").map(t => t.trim()).filter(Boolean) });
+        onClose();
+      }
+
+      return e("div", { className: "overlay", onClick: ev => ev.target === ev.currentTarget && onClose() },
+        e("div", { className: "modal" },
+          e("div", { className: "modal-title" }, project ? "Modifier le projet" : "Nouveau projet"),
+
+          e("div", { className: "form-group" },
+            e("label", null, "Titre *"),
+            e("input", { value: form.title, onChange: ev => set("title", ev.target.value), placeholder: "Titre du projet", autoFocus: true })
+          ),
+
+          e("div", { className: "form-row" },
+            e("div", { className: "form-group" },
+              e("label", null, "Catégorie"),
+              e("select", { value: form.category, onChange: ev => set("category", ev.target.value) },
+                CATEGORIES.slice(1).map(c => e("option", { key: c }, c))
+              )
+            ),
+            e("div", { className: "form-group" },
+              e("label", null, "Année"),
+              e("input", { value: form.year, onChange: ev => set("year", ev.target.value), placeholder: "2024" })
+            )
+          ),
+
+          e("div", { className: "form-group" },
+            e("label", null, "Description"),
+            e("textarea", { value: form.description, onChange: ev => set("description", ev.target.value), placeholder: "Décris le projet…" })
+          ),
+
+          e("div", { className: "form-group" },
+            e("label", null, "Tags (séparés par des virgules)"),
+            e("input", { value: form.tags, onChange: ev => set("tags", ev.target.value), placeholder: "montage, son, réalisation" })
+          ),
+
+          e("div", { className: "form-group" },
+            e("label", null, "Lien (optionnel)"),
+            e("input", { value: form.link, onChange: ev => set("link", ev.target.value), placeholder: "https://…" })
+          ),
+
+          e("div", { className: "btn-row" },
+            e("button", { className: "btn btn-secondary", onClick: onClose }, "Annuler"),
+            e("button", { className: "btn btn-primary", onClick: save }, "Enregistrer")
+          )
+        )
+      );
+    }
+
+    /* ── App ────────────────────────────────────────────────────────── */
+    function App() {
+      const [projects, setProjects] = useState([]);
+      const [filter, setFilter] = useState("Tous");
+      const [isAdmin, setIsAdmin] = useState(false);
+      const [showLogin, setShowLogin] = useState(false);
+      const [editProject, setEditProject] = useState(null);
+      const [showNew, setShowNew] = useState(false);
+
+      useEffect(() => {
+        setProjects(loadProjects() ?? SAMPLE_PROJECTS);
+      }, []);
+
+      function update(list) { setProjects(list); saveProjects(list); }
+
+      function handleSave(saved) {
+        const idx = projects.findIndex(p => p.id === saved.id);
+        update(idx >= 0 ? projects.map(p => p.id === saved.id ? saved : p) : [...projects, saved]);
+      }
+
+      function handleDelete(id) {
+        if (!window.confirm("Supprimer ce projet ?")) return;
+        update(projects.filter(p => p.id !== id));
+      }
+
+      const filtered = filter === "Tous" ? projects : projects.filter(p => p.category === filter);
+
+      return e(React.Fragment, null,
+        /* header */
+        e("header", null,
+          e("div", null,
+            e("div", { className: "site-name" }, "Portfolio — ", e("span", null, "Audiovisuel")),
+            e("div", { className: "site-sub" }, "Études · Projets artistiques & techniques")
+          ),
+          e("button", {
+            className: "admin-btn" + (isAdmin ? " active" : ""),
+            onClick: () => isAdmin ? setIsAdmin(false) : setShowLogin(true)
+          }, isAdmin ? "← Quitter l'admin" : "Admin")
+        ),
+
+        /* main */
+        e("main", null,
+          /* filters */
+          e("div", { className: "filter-bar" },
+            CATEGORIES.map(c =>
+              e("button", { key: c, className: "filter-btn" + (filter === c ? " active" : ""), onClick: () => setFilter(c) }, c)
+            )
+          ),
+
+          /* grid */
+          e("div", { className: "grid" },
+            filtered.length === 0 && e("div", { className: "empty-state" }, "Aucun projet dans cette catégorie."),
+            filtered.map(p =>
+              e("div", { className: "card", key: p.id },
+                isAdmin && e("div", { className: "card-actions" },
+                  e("button", { className: "icon-btn", onClick: () => setEditProject(p), title: "Modifier" }, "✎"),
+                  e("button", { className: "icon-btn del", onClick: () => handleDelete(p.id), title: "Supprimer" }, "×")
+                ),
+                e("div", { className: "card-meta" },
+                  e("span", { className: "card-category" }, p.category),
+                  e("span", { className: "card-year" }, p.year)
+                ),
+                e("div", { className: "card-title" }, p.title),
+                p.description && e("div", { className: "card-desc" }, p.description),
+                p.tags?.length > 0 && e("div", { className: "card-tags" },
+                  p.tags.map(t => e("span", { className: "tag", key: t }, t))
+                ),
+                p.link && e("a", { className: "card-link", href: p.link, target: "_blank", rel: "noreferrer" }, "Voir le projet →")
+              )
+            )
+          )
+        ),
+
+        e("footer", null, new Date().getFullYear(), " · Portfolio audiovisuel"),
+
+        /* FAB */
+        isAdmin && e("button", { className: "fab", onClick: () => setShowNew(true), title: "Ajouter un projet" }, "+"),
+
+        /* modals */
+        showLogin && e(LoginModal, { onClose: () => setShowLogin(false), onLogin: () => setIsAdmin(true) }),
+        (showNew || editProject) && e(ProjectModal, {
+          project: editProject,
+          onClose: () => { setEditProject(null); setShowNew(false); },
+          onSave: handleSave
+        })
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(e(App));
+  })();
+  </script>
+</body>
+</html>
